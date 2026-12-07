@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+
+postgres_data/
+redis_data/
+directus/uploads/*
+!directus/uploads/.gitkeep
+
+node_modules/
+frontend/dist/
+frontend/.astro/
+
+.idea
+.vscode
+.DS_Store
