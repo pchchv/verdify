@@ -86,5 +86,3 @@ services:
       CORS_ENABLED: "true"
       CORS_ORIGIN: "true"
       CORS_CREDENTIALS: "true"
-
-      LOG_LEVEL: trace
