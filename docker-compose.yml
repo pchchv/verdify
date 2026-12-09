@@ -32,7 +32,7 @@ services:
     container_name: verdify_mailpit
     restart: unless-stopped
     ports:
-      - "8025:8025" # Web interface for viewing emails
+      - "8025:8025" # Web UI for inspecting emails
       - "1025:1025" # SMTP port
 
   directus:
@@ -56,7 +56,7 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       PUBLIC_URL: ${PUBLIC_URL}
 
-      # Connecting to PostgreSQL
+      # PostgreSQL connection
       DB_CLIENT: pg
       DB_HOST: postgres
       DB_PORT: 5432
@@ -64,14 +64,27 @@ services:
       DB_USER: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
 
-      # Connecting to Redis
+      # Redis cache and rate limiter
       CACHE_ENABLED: "true"
       CACHE_STORE: redis
       REDIS: redis://redis:6379
 
-      # Email setup (Mailpit)
+      # Email configuration (Mailpit)
       EMAIL_TRANSPORT: ${EMAIL_TRANSPORT}
       EMAIL_FROM: ${EMAIL_FROM}
       EMAIL_SMTP_HOST: ${EMAIL_SMTP_HOST}
       EMAIL_SMTP_PORT: ${EMAIL_SMTP_PORT}
       EMAIL_SMTP_SECURE: ${EMAIL_SMTP_SECURE}
+
+      # Session & Cookie settings (fixes GitHub Codespaces & HTTPS proxy issues)
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+      SESSION_COOKIE_SAME_SITE: ${SESSION_COOKIE_SAME_SITE:-lax}
+      REFRESH_TOKEN_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+      REFRESH_TOKEN_COOKIE_SAME_SITE: ${SESSION_COOKIE_SAME_SITE:-lax}
+
+      # CORS settings for Astro frontend
+      CORS_ENABLED: "true"
+      CORS_ORIGIN: "true"
+      CORS_CREDENTIALS: "true"
+
+      LOG_LEVEL: trace
