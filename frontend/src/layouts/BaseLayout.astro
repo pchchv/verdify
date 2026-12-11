@@ -1,0 +1,94 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = 'Verdify — интернет-магазин домашних декоративных растений и энциклопедия ухода за ними.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} | Verdify</title>
+    <meta name="description" content={description} />
+    <link rel="preconnect" href="https://googleapis.com" />
+    <link rel="preconnect" href="https://gstatic.com" crossorigin />
+    <link
+      href="https://googleapis.com"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <header class="sticky top-0 z-40 bg-verdify-cream/95 backdrop-blur border-b border-verdify-green-100">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <a href="/" class="flex items-center gap-2 group">
+          <span class="w-8 h-8 rounded-full bg-verdify-green-700 flex items-center justify-center text-verdify-gold-500 font-serif font-bold text-lg shadow-sm">
+            V
+          </span>
+          <span class="font-serif text-2xl font-bold tracking-tight text-verdify-green-800">
+            Verdify<span class="text-verdify-gold-500">.</span>
+          </span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-verdify-green-800">
+          <a href="/catalog" class="hover:text-verdify-gold-600 transition-colors">Каталог растений</a>
+          <a href="/wiki" class="hover:text-verdify-gold-600 transition-colors">Wiki по уходу</a>
+        </nav>
+
+        <div id="header-actions" class="flex items-center gap-4">
+          <a
+            href="/account"
+            class="text-sm font-medium text-verdify-green-800 hover:text-verdify-gold-600 transition-colors"
+          >
+            Кабинет
+          </a>
+          <a
+            href="/checkout"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-verdify-green-700 text-white text-sm font-medium hover:bg-verdify-green-800 transition-colors border border-verdify-gold-500/30"
+          >
+            <span>Корзина</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="bg-verdify-green-900 text-verdify-green-100 mt-16 border-t-2 border-verdify-gold-500">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div>
+          <span class="font-serif text-2xl font-bold text-white">
+            Verdify<span class="text-verdify-gold-500">.</span>
+          </span>
+          <p class="mt-3 text-sm text-verdify-green-200 max-w-xs">
+            Коллекционные и декоративные комнатные растения с подробными руководствами по уходу.
+          </p>
+        </div>
+        <div>
+          <h3 class="text-sm font-semibold uppercase tracking-wider text-verdify-gold-500">Разделы</h3>
+          <ul class="mt-4 space-y-2 text-sm">
+            <li><a href="/catalog" class="hover:text-white transition-colors">Каталог растений</a></li>
+            <li><a href="/wiki" class="hover:text-white transition-colors">База знаний (Wiki)</a></li>
+            <li><a href="/account" class="hover:text-white transition-colors">Личный кабинет</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-sm font-semibold uppercase tracking-wider text-verdify-gold-500">Контакты</h3>
+          <p class="mt-4 text-sm text-verdify-green-200">
+            Поддержка и консультации по подбору растений ежедневно с 10:00 до 21:00.
+          </p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
