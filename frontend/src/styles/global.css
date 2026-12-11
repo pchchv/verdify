@@ -1,1 +1,9 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-verdify-cream text-verdify-ink antialiased selection:bg-verdify-gold-300 selection:text-verdify-green-900;
+  }
+}
