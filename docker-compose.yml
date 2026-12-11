@@ -39,6 +39,7 @@ services:
     image: directus/directus:11.4.1
     container_name: verdify_directus
     restart: unless-stopped
+    extra_hosts: ["host.docker.internal:host-gateway"]
     ports:
       - "8055:8055"
     volumes:
@@ -55,7 +56,10 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       PUBLIC_URL: ${PUBLIC_URL}
-      FLOWS_ENV_ALLOW_LIST: "TELEGRAM_BOT_TOKEN,TELEGRAM_MANAGER_CHAT_ID"
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      TELEGRAM_MANAGER_CHAT_ID: ${TELEGRAM_MANAGER_CHAT_ID}
+      DIRECTUS_SERVER_TOKEN: ${DIRECTUS_SERVER_TOKEN}
+      FLOWS_ENV_ALLOW_LIST: "TELEGRAM_BOT_TOKEN,TELEGRAM_MANAGER_CHAT_ID,DIRECTUS_SERVER_TOKEN"
 
       # PostgreSQL connection
       DB_CLIENT: pg
