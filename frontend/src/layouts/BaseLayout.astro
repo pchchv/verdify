@@ -1,5 +1,8 @@
 ---
 import '../styles/global.css';
+import { getCurrentUser } from '../lib/auth';
+import HeaderAuthBtn from '../components/islands/HeaderAuthBtn';
+import AuthModal from '../components/islands/AuthModal';
 
 interface Props {
   title: string;
@@ -10,6 +13,18 @@ const {
   title,
   description = 'Verdify — интернет-магазин домашних декоративных растений и энциклопедия ухода за ними.',
 } = Astro.props;
+
+const user = await getCurrentUser(Astro.cookies);
+const clientUser = user
+  ? {
+      id: user.id,
+      email: user.email,
+      first_name: user.first_name,
+      purchasedProductIds: (user.purchased_products || [])
+        .map((p) => p.products_id?.id)
+        .filter(Boolean) as string[],
+    }
+  : null;
 ---
 
 <!doctype html>
@@ -43,13 +58,8 @@ const {
           <a href="/wiki" class="hover:text-verdify-gold-600 transition-colors">Wiki по уходу</a>
         </nav>
 
-        <div id="header-actions" class="flex items-center gap-4">
-          <a
-            href="/account"
-            class="text-sm font-medium text-verdify-green-800 hover:text-verdify-gold-600 transition-colors"
-          >
-            Кабинет
-          </a>
+        <div id="header-actions" class="flex items-center gap-5">
+          <HeaderAuthBtn client:load initialUser={clientUser} />
           <a
             href="/checkout"
             class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-verdify-green-700 text-white text-sm font-medium hover:bg-verdify-green-800 transition-colors border border-verdify-gold-500/30"
@@ -63,6 +73,8 @@ const {
     <main class="flex-1">
       <slot />
     </main>
+
+    <AuthModal client:load />
 
     <footer class="bg-verdify-green-900 text-verdify-green-100 mt-16 border-t-2 border-verdify-gold-500">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
