@@ -1,0 +1,73 @@
+---
+import { getAssetUrl, type Product } from '../../lib/directus';
+import AddToCartBtn from '../islands/AddToCartBtn';
+
+interface Props {
+  product: Product;
+}
+
+const { product } = Astro.props;
+const imageId = product.images?.[0]?.directus_files_id || null;
+const categoryTitle = typeof product.category === 'object' && product.category ? product.category.title : null;
+const isPreorder = Number(product.stock) <= 0;
+---
+
+<div class="group flex flex-col rounded-2xl bg-white border border-verdify-green-100 overflow-hidden shadow-xs hover:border-verdify-gold-500 transition-all">
+  <a href={`/catalog/${product.slug}`} class="relative aspect-square bg-verdify-green-50 overflow-hidden block">
+    <img
+      src={getAssetUrl(imageId, 'width=500&height=500&fit=cover')}
+      alt={product.title}
+      loading="lazy"
+      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+    />
+    <div class="absolute top-3 left-3 flex flex-col gap-1.5">
+      {isPreorder && (
+        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 shadow-xs">
+          Предзаказ
+        </span>
+      )}
+      {product.old_price && Number(product.old_price) > Number(product.price) && (
+        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-verdify-gold-500 text-verdify-green-900 shadow-xs">
+          Скидка
+        </span>
+      )}
+    </div>
+  </a>
+
+  <div class="flex-1 p-5 flex flex-col justify-between">
+    <div>
+      {categoryTitle && (
+        <span class="text-xs font-medium text-verdify-green-500 uppercase tracking-wider">
+          {categoryTitle}
+        </span>
+      )}
+      <a href={`/catalog/${product.slug}`}>
+        <h3 class="mt-1 font-serif text-lg font-bold text-verdify-green-900 group-hover:text-verdify-gold-600 transition-colors">
+          {product.title}
+        </h3>
+      </a>
+    </div>
+
+    <div class="mt-4 pt-4 border-t border-gray-100 flex items-end justify-between gap-2">
+      <div>
+        {product.old_price && Number(product.old_price) > Number(product.price) && (
+          <div class="text-xs text-gray-400 line-through">{product.old_price} ₽</div>
+        )}
+        <div class="text-lg font-bold text-verdify-green-900">{product.price} ₽</div>
+      </div>
+
+      <AddToCartBtn
+        client:load
+        compact={true}
+        product={{
+          id: product.id,
+          slug: product.slug,
+          title: product.title,
+          price: Number(product.price),
+          stock: Number(product.stock),
+          image: imageId,
+        }}
+      />
+    </div>
+  </div>
+</div>

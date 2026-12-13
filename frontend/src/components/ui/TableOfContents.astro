@@ -1,0 +1,31 @@
+---
+interface HeadingItem {
+  id: string;
+  text: string;
+  level: number;
+}
+
+interface Props {
+  headings: HeadingItem[];
+}
+
+const { headings } = Astro.props;
+---
+
+{headings.length > 0 && (
+  <div class="rounded-2xl bg-white p-6 border border-verdify-green-100 shadow-xs">
+    <h2 class="font-serif text-lg font-bold text-verdify-green-900 mb-3">Содержание статьи</h2>
+    <ul class="space-y-2 text-sm">
+      {headings.map((h) => (
+        <li class={h.level === 3 ? 'pl-4' : ''}>
+          <a
+            href={`#${h.id}`}
+            class="text-verdify-green-700 hover:text-verdify-gold-600 transition-colors block"
+          >
+            {h.text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+)}
