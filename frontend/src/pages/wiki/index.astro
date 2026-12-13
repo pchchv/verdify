@@ -1,0 +1,75 @@
+---
+import { readItems } from '@directus/sdk';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WikiCard from '../../components/ui/WikiCard.astro';
+import { directusPublic, type Article, type Category } from '../../lib/directus';
+
+const selectedCategory = Astro.url.searchParams.get('category') || '';
+
+const categories = (await directusPublic.request(
+  readItems('categories', {
+    filter: { type: { _eq: 'wiki' } },
+    fields: ['id', 'title', 'slug'],
+  })
+)) as Category[];
+
+const filter: Record<string, unknown> = { status: { _eq: 'published' } };
+if (selectedCategory) {
+  filter.category = { slug: { _eq: selectedCategory } };
+}
+
+const articles = (await directusPublic.request(
+  readItems('articles', {
+    filter,
+    fields: ['id', 'title', 'slug', 'summary', 'cover', 'date_updated', { category: ['id', 'title', 'slug'] }],
+  })
+)) as Article[];
+---
+
+<BaseLayout title="База знаний (Wiki)">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-verdify-green-100 pb-6">
+      <div>
+        <h1 class="font-serif text-3xl sm:text-4xl font-bold text-verdify-green-900">Энциклопедия ухода (Wiki)</h1>
+        <p class="mt-2 text-sm text-gray-600">Проверенные руководства по освещению, поливу, пересадке и защите растений.</p>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <a
+          href="/wiki"
+          class={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+            !selectedCategory
+              ? 'bg-verdify-green-700 text-white'
+              : 'bg-white text-verdify-green-800 border border-verdify-green-200 hover:bg-verdify-green-50'
+          }`}
+        >
+          Все статьи
+        </a>
+        {categories.map((cat) => (
+          <a
+            href={`/wiki?category=${cat.slug}`}
+            class={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+              selectedCategory === cat.slug
+                ? 'bg-verdify-green-700 text-white'
+                : 'bg-white text-verdify-green-800 border border-verdify-green-200 hover:bg-verdify-green-50'
+            }`}
+          >
+            {cat.title}
+          </a>
+        ))}
+      </div>
+    </div>
+
+    {articles.length === 0 ? (
+      <div class="mt-12 rounded-2xl bg-white p-12 text-center border border-verdify-green-100 text-gray-500">
+        В этом разделе пока нет опубликованных статей.
+      </div>
+    ) : (
+      <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6">
+        {articles.map((article) => (
+          <WikiCard article={article} />
+        ))}
+      </div>
+    )}
+  </div>
+</BaseLayout>

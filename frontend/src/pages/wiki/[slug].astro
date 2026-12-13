@@ -1,0 +1,97 @@
+---
+import { readItems } from '@directus/sdk';
+import WikiLayout from '../../layouts/WikiLayout.astro';
+import TableOfContents from '../../components/ui/TableOfContents.astro';
+import ProductCard from '../../components/ui/ProductCard.astro';
+import { directusPublic, getAssetUrl, type Article } from '../../lib/directus';
+
+const { slug } = Astro.params;
+
+const items = (await directusPublic.request(
+  readItems('articles', {
+    filter: { slug: { _eq: slug }, status: { _eq: 'published' } },
+    limit: 1,
+    fields: [
+      'id',
+      'title',
+      'slug',
+      'summary',
+      'content',
+      'cover',
+      'date_updated',
+      { category: ['id', 'title', 'slug'] },
+      {
+        related_products: [
+          'id',
+          {
+            products_id: [
+              'id',
+              'title',
+              'slug',
+              'price',
+              'old_price',
+              'stock',
+              { category: ['title'] },
+              { images: ['directus_files_id'] },
+            ],
+          },
+        ],
+      },
+    ],
+  })
+)) as Article[];
+
+const article = items[0];
+if (!article) {
+  return Astro.redirect('/wiki');
+}
+
+// Parse h2/h3 headings from HTML content and inject anchor IDs
+const headings: Array<{ id: string; text: string; level: number }> = [];
+let idx = 0;
+const processedContent = (article.content || '').replace(
+  /<h([23])([^>]*)>(.*?)<\/h\1>/gi,
+  (_match, levelStr, attrs, innerHtml) => {
+    idx += 1;
+    const id = `section-${idx}`;
+    const plainText = innerHtml.replace(/<[^>]+>/g, '').trim();
+    headings.push({ id, text: plainText, level: Number(levelStr) });
+    return `<h${levelStr}${attrs} id="${id}">${innerHtml}</h${levelStr}>`;
+  }
+);
+
+const categoryTitle = typeof article.category === 'object' && article.category ? article.category.title : undefined;
+const relatedProducts = (article.related_products || [])
+  .map((rel) => rel.products_id)
+  .filter(Boolean);
+---
+
+<WikiLayout
+  title={article.title}
+  description={article.summary || undefined}
+  categoryTitle={categoryTitle}
+  dateUpdated={article.date_updated}
+>
+  {article.cover && (
+    <img
+      src={getAssetUrl(article.cover, 'width=1000&height=500&fit=cover')}
+      alt={article.title}
+      class="w-full rounded-xl mb-8 object-cover max-h-96"
+    />
+  )}
+
+  <div set:html={processedContent} />
+
+  <Fragment slot="sidebar">
+    <TableOfContents headings={headings} />
+
+    {relatedProducts.length > 0 && (
+      <div class="space-y-4">
+        <h2 class="font-serif text-xl font-bold text-verdify-green-900">Растения из этой статьи</h2>
+        {relatedProducts.map((product) => (
+          <ProductCard product={product} />
+        ))}
+      </div>
+    )}
+  </Fragment>
+</WikiLayout>
