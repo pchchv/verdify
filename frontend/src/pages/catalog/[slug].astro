@@ -1,0 +1,164 @@
+---
+import { readItems } from '@directus/sdk';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AddToCartBtn from '../../components/islands/AddToCartBtn';
+import WikiCard from '../../components/ui/WikiCard.astro';
+import { directusPublic, getAssetUrl, type Product } from '../../lib/directus';
+
+const { slug } = Astro.params;
+
+const items = (await directusPublic.request(
+  readItems('products', {
+    filter: { slug: { _eq: slug }, status: { _eq: 'published' } },
+    limit: 1,
+    fields: [
+      'id',
+      'title',
+      'slug',
+      'price',
+      'old_price',
+      'sku',
+      'stock',
+      'description',
+      'specs',
+      { category: ['id', 'title', 'slug'] },
+      { images: ['id', 'directus_files_id'] },
+      {
+        related_articles: [
+          'id',
+          {
+            articles_id: ['id', 'title', 'slug', 'summary', 'cover', { category: ['title'] }],
+          },
+        ],
+      },
+    ],
+  })
+)) as Product[];
+
+const product = items[0];
+if (!product) {
+  return Astro.redirect('/catalog');
+}
+
+const images = (product.images || []).map((img) => img.directus_files_id).filter(Boolean);
+const mainImage = images[0] || null;
+const category = typeof product.category === 'object' && product.category ? product.category : null;
+const relatedArticles = (product.related_articles || [])
+  .map((rel) => rel.articles_id)
+  .filter(Boolean);
+---
+
+<BaseLayout title={product.title}>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <nav class="text-sm text-verdify-green-500 mb-6 flex items-center gap-2">
+      <a href="/" class="hover:underline">Главная</a>
+      <span>/</span>
+      <a href="/catalog" class="hover:underline">Каталог</a>
+      {category && (
+        <>
+          <span>/</span>
+          <a href={`/catalog?category=${category.slug}`} class="hover:underline">{category.title}</a>
+        </>
+      )}
+    </nav>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 bg-white rounded-3xl p-6 sm:p-10 border border-verdify-green-100 shadow-xs">
+      <!-- Gallery -->
+      <div class="lg:col-span-6 space-y-4">
+        <div class="aspect-square rounded-2xl bg-verdify-green-50 overflow-hidden border border-verdify-green-100">
+          <img
+            src={getAssetUrl(mainImage, 'width=800&height=800&fit=cover')}
+            alt={product.title}
+            class="w-full h-full object-cover"
+          />
+        </div>
+
+        {images.length > 1 && (
+          <div class="grid grid-cols-4 gap-3">
+            {images.map((imgId) => (
+              <div class="aspect-square rounded-xl bg-verdify-green-50 overflow-hidden border border-verdify-green-100">
+                <img
+                  src={getAssetUrl(imgId, 'width=200&height=200&fit=cover')}
+                  alt={product.title}
+                  class="w-full h-full object-cover"
+                />
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <!-- Details -->
+      <div class="lg:col-span-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between text-xs text-gray-400">
+            <span>Артикул: {product.sku}</span>
+            <span>
+              {Number(product.stock) > 0 ? `В наличии: ${product.stock} шт.` : 'Под заказ'}
+            </span>
+          </div>
+
+          <h1 class="mt-2 font-serif text-3xl sm:text-4xl font-bold text-verdify-green-900">
+            {product.title}
+          </h1>
+
+          <div class="mt-4 flex items-baseline gap-3">
+            <span class="text-3xl font-bold text-verdify-green-900">{product.price} ₽</span>
+            {product.old_price && Number(product.old_price) > Number(product.price) && (
+              <span class="text-lg text-gray-400 line-through">{product.old_price} ₽</span>
+            )}
+          </div>
+
+          <div class="mt-6">
+            <AddToCartBtn
+              client:load
+              product={{
+                id: product.id,
+                slug: product.slug,
+                title: product.title,
+                price: Number(product.price),
+                stock: Number(product.stock),
+                image: mainImage,
+              }}
+            />
+          </div>
+
+          {product.specs && product.specs.length > 0 && (
+            <div class="mt-8 border-t border-gray-100 pt-6">
+              <h2 class="font-serif text-lg font-bold text-verdify-green-900 mb-3">Характеристики</h2>
+              <dl class="space-y-2 text-sm">
+                {product.specs.map((spec) => (
+                  <div class="flex justify-between py-1.5 border-b border-dashed border-gray-200">
+                    <dt class="text-gray-500">{spec.key}</dt>
+                    <dd class="font-medium text-verdify-green-900">{spec.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+
+          {product.description && (
+            <div class="mt-8 border-t border-gray-100 pt-6">
+              <h2 class="font-serif text-lg font-bold text-verdify-green-900 mb-3">Описание</h2>
+              <div class="prose prose-sm prose-emerald max-w-none" set:html={product.description} />
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+
+    <!-- Related Wiki Articles -->
+    {relatedArticles.length > 0 && (
+      <section class="mt-14">
+        <h2 class="font-serif text-2xl font-bold text-verdify-green-900 mb-6">
+          Как ухаживать: статьи из нашей Wiki
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {relatedArticles.map((article) => (
+            <WikiCard article={article} />
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</BaseLayout>

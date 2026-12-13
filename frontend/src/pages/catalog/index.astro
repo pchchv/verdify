@@ -1,0 +1,84 @@
+---
+import { readItems } from '@directus/sdk';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProductCard from '../../components/ui/ProductCard.astro';
+import { directusPublic, type Category, type Product } from '../../lib/directus';
+
+const selectedCategory = Astro.url.searchParams.get('category') || '';
+
+const categories = (await directusPublic.request(
+  readItems('categories', {
+    filter: { type: { _eq: 'shop' } },
+    fields: ['id', 'title', 'slug'],
+  })
+)) as Category[];
+
+const filter: Record<string, unknown> = { status: { _eq: 'published' } };
+if (selectedCategory) {
+  filter.category = { slug: { _eq: selectedCategory } };
+}
+
+const products = (await directusPublic.request(
+  readItems('products', {
+    filter,
+    fields: [
+      'id',
+      'title',
+      'slug',
+      'price',
+      'old_price',
+      'stock',
+      { category: ['id', 'title', 'slug'] },
+      { images: ['id', 'directus_files_id'] },
+    ],
+  })
+)) as Product[];
+---
+
+<BaseLayout title="Каталог растений">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-verdify-green-100 pb-6">
+      <div>
+        <h1 class="font-serif text-3xl sm:text-4xl font-bold text-verdify-green-900">Каталог растений</h1>
+        <p class="mt-2 text-sm text-gray-600">Здоровые комнатные растения с бережной доставкой до двери.</p>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <a
+          href="/catalog"
+          class={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+            !selectedCategory
+              ? 'bg-verdify-green-700 text-white'
+              : 'bg-white text-verdify-green-800 border border-verdify-green-200 hover:bg-verdify-green-50'
+          }`}
+        >
+          Все растения
+        </a>
+        {categories.map((cat) => (
+          <a
+            href={`/catalog?category=${cat.slug}`}
+            class={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
+              selectedCategory === cat.slug
+                ? 'bg-verdify-green-700 text-white'
+                : 'bg-white text-verdify-green-800 border border-verdify-green-200 hover:bg-verdify-green-50'
+            }`}
+          >
+            {cat.title}
+          </a>
+        ))}
+      </div>
+    </div>
+
+    {products.length === 0 ? (
+      <div class="mt-12 rounded-2xl bg-white p-12 text-center border border-verdify-green-100 text-gray-500">
+        В этой категории пока нет опубликованных растений.
+      </div>
+    ) : (
+      <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {products.map((product) => (
+          <ProductCard product={product} />
+        ))}
+      </div>
+    )}
+  </div>
+</BaseLayout>
