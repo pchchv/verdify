@@ -44,13 +44,12 @@ const clientUser = user
   <body class="min-h-screen flex flex-col">
     <header class="sticky top-0 z-40 bg-verdify-cream/95 backdrop-blur border-b border-verdify-green-100">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        <a href="/" class="flex items-center gap-2 group">
-          <span class="w-8 h-8 rounded-full bg-verdify-green-700 flex items-center justify-center text-verdify-gold-500 font-serif font-bold text-lg shadow-sm">
-            V
-          </span>
-          <span class="font-serif text-2xl font-bold tracking-tight text-verdify-green-800">
-            Verdify<span class="text-verdify-gold-500">.</span>
-          </span>
+        <a href="/" class="flex items-center group" aria-label="Verdify — На главную">
+          <img
+            src="/logo.svg"
+            alt="Verdify"
+            class="h-10 sm:h-11 w-auto object-contain transition-opacity group-hover:opacity-90"
+          />
         </a>
 
         <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-verdify-green-800">
@@ -79,10 +78,18 @@ const clientUser = user
     <footer class="bg-verdify-green-900 text-verdify-green-100 mt-16 border-t-2 border-verdify-gold-500">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
         <div>
-          <span class="font-serif text-2xl font-bold text-white">
-            Verdify<span class="text-verdify-gold-500">.</span>
-          </span>
-          <p class="mt-3 text-sm text-verdify-green-200 max-w-xs">
+          <a
+            href="/"
+            class="inline-flex items-center px-3.5 py-2 rounded-xl bg-verdify-cream border border-verdify-gold-500/40 shadow-xs"
+            aria-label="Verdify"
+          >
+            <img
+              src="/logo.svg"
+              alt="Verdify"
+              class="h-9 w-auto object-contain"
+            />
+          </a>
+          <p class="mt-4 text-sm text-verdify-green-200 max-w-xs">
             Коллекционные и декоративные комнатные растения с подробными руководствами по уходу.
           </p>
         </div>
