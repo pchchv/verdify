@@ -17,7 +17,7 @@ const isPreorder = Number(product.stock) <= 0;
     <img
       src={getAssetUrl(imageId, 'width=500&height=500&fit=cover')}
       alt={product.title}
-      loading="lazy"
+      loading="lazy" onerror="this.onerror=null;this.src='/placeholder-plant.svg';"
       class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
     />
     <div class="absolute top-3 left-3 flex flex-col gap-1.5">

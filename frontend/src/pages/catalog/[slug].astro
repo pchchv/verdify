@@ -68,7 +68,7 @@ const relatedArticles = (product.related_articles || [])
         <div class="aspect-square rounded-2xl bg-verdify-green-50 overflow-hidden border border-verdify-green-100">
           <img
             src={getAssetUrl(mainImage, 'width=800&height=800&fit=cover')}
-            alt={product.title}
+            alt={product.title} onerror="this.onerror=null;this.src='/placeholder-plant.svg';"
             class="w-full h-full object-cover"
           />
         </div>
@@ -79,7 +79,7 @@ const relatedArticles = (product.related_articles || [])
               <div class="aspect-square rounded-xl bg-verdify-green-50 overflow-hidden border border-verdify-green-100">
                 <img
                   src={getAssetUrl(imgId, 'width=200&height=200&fit=cover')}
-                  alt={product.title}
+                  alt={product.title} onerror="this.onerror=null;this.src='/placeholder-plant.svg';"
                   class="w-full h-full object-cover"
                 />
               </div>
