@@ -15,7 +15,6 @@ export const POST: APIRoute = async ({ request }) => {
     const allowedChatId = String(import.meta.env.TELEGRAM_MANAGER_CHAT_ID || '');
     const incomingChatId = String(callback.message?.chat?.id || '');
 
-    // Verify request originates from authorized manager chat
     if (!allowedChatId || incomingChatId !== allowedChatId) {
       return new Response(JSON.stringify({ error: 'Forbidden chat' }), { status: 403 });
     }
@@ -29,8 +28,9 @@ export const POST: APIRoute = async ({ request }) => {
           updateItem('orders', orderId, { status: 'paid' })
         );
 
-        // Acknowledge button press and update message text in Telegram
-        await fetch(`https://telegram.org{botToken}/answerCallbackQuery`, {
+        const tgApi = 'https://telegram.org' + botToken;
+
+        await fetch(`${tgApi}/answerCallbackQuery`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -40,7 +40,7 @@ export const POST: APIRoute = async ({ request }) => {
         });
 
         const originalText = callback.message?.text || `Заказ #${orderId}`;
-        await fetch(`https://telegram.org{botToken}/editMessageText`, {
+        await fetch(`${tgApi}/editMessageText`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
