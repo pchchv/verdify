@@ -2,6 +2,8 @@
 import '../styles/global.css';
 import { getCurrentUser } from '../lib/auth';
 import HeaderAuthBtn from '../components/islands/HeaderAuthBtn';
+import HeaderCartBtn from '../components/islands/HeaderCartBtn';
+import CartDrawer from '../components/islands/CartDrawer';
 import AuthModal from '../components/islands/AuthModal';
 
 interface Props {
@@ -25,6 +27,8 @@ const clientUser = user
         .filter(Boolean) as string[],
     }
   : null;
+
+const publicDirectusUrl = import.meta.env.PUBLIC_DIRECTUS_URL || 'http://localhost:8055';
 ---
 
 <!doctype html>
@@ -59,12 +63,7 @@ const clientUser = user
 
         <div id="header-actions" class="flex items-center gap-5">
           <HeaderAuthBtn client:load initialUser={clientUser} />
-          <a
-            href="/checkout"
-            class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-verdify-green-700 text-white text-sm font-medium hover:bg-verdify-green-800 transition-colors border border-verdify-gold-500/30"
-          >
-            <span>Корзина</span>
-          </a>
+          <HeaderCartBtn client:load />
         </div>
       </div>
     </header>
@@ -73,16 +72,13 @@ const clientUser = user
       <slot />
     </main>
 
+    <CartDrawer client:load publicDirectusUrl={publicDirectusUrl} />
     <AuthModal client:load />
 
     <footer class="bg-verdify-green-900 text-verdify-green-100 mt-16 border-t-2 border-verdify-gold-500">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
         <div>
-          <a
-            href="/"
-            class="inline-block"
-            aria-label="Verdify"
-          >
+          <a href="/" class="inline-block" aria-label="Verdify">
             <img
               src="/logo.svg"
               alt="Verdify"
