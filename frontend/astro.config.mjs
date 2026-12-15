@@ -11,5 +11,8 @@ export default defineConfig({
   integrations: [preact()],
   vite: {
     plugins: [tailwindcss()],
+    server: {
+      allowedHosts: ['host.docker.internal', 'localhost'],
+    },
   },
 });
