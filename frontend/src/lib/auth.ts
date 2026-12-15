@@ -39,7 +39,7 @@ export function setAuthCookies(
     httpOnly: true,
     sameSite: 'lax',
     secure: isProd,
-    maxAge: 60 * 60 * 24 * 14, // 14 days
+    maxAge: 60 * 60 * 24 * 14,
   });
 }
 
@@ -48,7 +48,6 @@ export function clearAuthCookies(cookies: AstroCookies) {
   cookies.delete(REFRESH_COOKIE, { path: '/' });
 }
 
-// Refresh expired access_token using refresh_token
 async function refreshSession(cookies: AstroCookies): Promise<string | null> {
   const refreshToken = cookies.get(REFRESH_COOKIE)?.value;
   if (!refreshToken) return null;
@@ -76,7 +75,23 @@ async function refreshSession(cookies: AstroCookies): Promise<string | null> {
   }
 }
 
-// Get current authenticated user with orders and purchased products
+async function fetchUserPurchasedProducts(userId: string): Promise<Array<{ id: number; products_id: Product }>> {
+  const serverToken = import.meta.env.DIRECTUS_SERVER_TOKEN;
+  if (!serverToken) return [];
+
+  try {
+    const url = `${internalUrl}/items/user_purchased_products?filter[directus_users_id][_eq]=${userId}&fields=id,products_id.id,products_id.title,products_id.slug,products_id.price,products_id.images.directus_files_id`;
+    const res = await fetch(url, {
+      headers: { Authorization: `Bearer ${serverToken}` },
+    });
+    if (!res.ok) return [];
+    const { data } = await res.json();
+    return (data || []).filter((item: { products_id: Product | null }) => Boolean(item.products_id));
+  } catch {
+    return [];
+  }
+}
+
 export async function getCurrentUser(cookies: AstroCookies): Promise<CustomerSessionData | null> {
   let token = cookies.get(ACCESS_COOKIE)?.value || null;
 
@@ -85,8 +100,8 @@ export async function getCurrentUser(cookies: AstroCookies): Promise<CustomerSes
   }
   if (!token) return null;
 
-  try {
-    const client = createDirectus(internalUrl).with(staticToken(token)).with(rest());
+  const fetchProfile = async (accessToken: string) => {
+    const client = createDirectus(internalUrl).with(staticToken(accessToken)).with(rest());
     const user = await client.request(
       readMe({
         fields: [
@@ -99,50 +114,25 @@ export async function getCurrentUser(cookies: AstroCookies): Promise<CustomerSes
           {
             orders: ['id', 'status', 'total_amount', 'items', 'date_created', 'delivery_address'],
           },
-          {
-            purchased_products: [
-              'id',
-              {
-                products_id: ['id', 'title', 'slug', 'price', 'images.directus_files_id'],
-              },
-            ],
-          },
         ],
       })
     );
 
-    return user as unknown as CustomerSessionData;
+    const purchased_products = await fetchUserPurchasedProducts(user.id);
+    return {
+      ...(user as unknown as Omit<CustomerSessionData, 'purchased_products'>),
+      purchased_products,
+    };
+  };
+
+  try {
+    return await fetchProfile(token);
   } catch {
-    // Retry once if access token just expired
     const newToken = await refreshSession(cookies);
     if (!newToken) return null;
 
     try {
-      const retryClient = createDirectus(internalUrl).with(staticToken(newToken)).with(rest());
-      const user = await retryClient.request(
-        readMe({
-          fields: [
-            'id',
-            'email',
-            'first_name',
-            'last_name',
-            'phone',
-            'default_address',
-            {
-              orders: ['id', 'status', 'total_amount', 'items', 'date_created', 'delivery_address'],
-            },
-            {
-              purchased_products: [
-                'id',
-                {
-                  products_id: ['id', 'title', 'slug', 'price', 'images.directus_files_id'],
-                },
-              ],
-            },
-          ],
-        })
-      );
-      return user as unknown as CustomerSessionData;
+      return await fetchProfile(newToken);
     } catch {
       clearAuthCookies(cookies);
       return null;
