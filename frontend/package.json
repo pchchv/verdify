@@ -12,16 +12,19 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/node": "^10.0.1",
-    "@astrojs/preact": "^4.0.3",
+    "@astrojs/node": "^11.2.1",
+    "@astrojs/preact": "^6.1.7",
     "@directus/sdk": "^27.2.0",
     "@nanostores/preact": "^1.1.1",
     "@tailwindcss/typography": "^0.5.4",
     "@tailwindcss/vite": "^4.3.5",
-    "astro": "^7.5.0",
+    "astro": "^7.5.2",
     "lucide-preact": "^1.89.0",
     "nanostores": "^1.5.5",
     "preact": "^11.3.0",
     "tailwindcss": "^4.3.5"
+  },
+  "overrides": {
+    "css-what": "^8.1.0"
   }
 }
