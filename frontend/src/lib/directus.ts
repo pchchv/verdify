@@ -79,17 +79,22 @@ export interface DirectusSchema {
   orders: Order[];
 }
 
-const internalUrl = import.meta.env.INTERNAL_DIRECTUS_URL || 'http://127.0.0.1:8055';
-const publicUrl = import.meta.env.PUBLIC_DIRECTUS_URL || 'http://localhost:8055';
+export function getInternalDirectusUrl(): string {
+  return process.env.INTERNAL_DIRECTUS_URL || import.meta.env.INTERNAL_DIRECTUS_URL || 'http://127.0.0.1:8055';
+}
 
-export const directusPublic = createDirectus<DirectusSchema>(internalUrl).with(rest());
+export function getPublicDirectusUrl(): string {
+  return process.env.PUBLIC_DIRECTUS_URL || import.meta.env.PUBLIC_DIRECTUS_URL || 'http://localhost:8055';
+}
+
+export const directusPublic = createDirectus<DirectusSchema>(getInternalDirectusUrl()).with(rest());
 
 export function getDirectusAdmin() {
-  const token = import.meta.env.DIRECTUS_SERVER_TOKEN;
+  const token = process.env.DIRECTUS_SERVER_TOKEN || import.meta.env.DIRECTUS_SERVER_TOKEN;
   if (!token) {
     throw new Error('DIRECTUS_SERVER_TOKEN is not configured');
   }
-  return createDirectus<DirectusSchema>(internalUrl)
+  return createDirectus<DirectusSchema>(getInternalDirectusUrl())
     .with(staticToken(token))
     .with(rest());
 }
@@ -97,5 +102,5 @@ export function getDirectusAdmin() {
 export function getAssetUrl(fileId: string | null | undefined, params?: string): string {
   if (!fileId) return '/placeholder-plant.svg';
   const query = params ? `?${params}` : '';
-  return `${publicUrl}/assets/${fileId}${query}`;
+  return `${getPublicDirectusUrl()}/assets/${fileId}${query}`;
 }

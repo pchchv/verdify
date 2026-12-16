@@ -2,7 +2,7 @@ import type { AstroCookies } from 'astro';
 import { createDirectus, rest, staticToken, readMe } from '@directus/sdk';
 import type { Order, Product } from './directus';
 
-const internalUrl = import.meta.env.INTERNAL_DIRECTUS_URL || 'http://127.0.0.1:8055';
+const internalUrl = process.env.INTERNAL_DIRECTUS_URL || import.meta.env.INTERNAL_DIRECTUS_URL || 'http://127.0.0.1:8055';
 const isProd = import.meta.env.PROD;
 
 export const ACCESS_COOKIE = 'verdify_access_token';
@@ -76,7 +76,7 @@ async function refreshSession(cookies: AstroCookies): Promise<string | null> {
 }
 
 async function fetchUserPurchasedProducts(userId: string): Promise<Array<{ id: number; products_id: Product }>> {
-  const serverToken = import.meta.env.DIRECTUS_SERVER_TOKEN;
+  const serverToken = process.env.DIRECTUS_SERVER_TOKEN || import.meta.env.DIRECTUS_SERVER_TOKEN;
   if (!serverToken) return [];
 
   try {

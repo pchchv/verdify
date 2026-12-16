@@ -4,7 +4,7 @@ import { getDirectusAdmin } from '../../../lib/directus';
 
 export const POST: APIRoute = async ({ request }) => {
   const secret = request.headers.get('x-webhook-secret');
-  const expectedSecret = import.meta.env.DIRECTUS_SERVER_TOKEN;
+  const expectedSecret = process.env.DIRECTUS_SERVER_TOKEN || import.meta.env.DIRECTUS_SERVER_TOKEN;
 
   if (!secret || secret !== expectedSecret) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });

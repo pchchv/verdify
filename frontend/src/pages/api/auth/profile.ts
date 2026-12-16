@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { ACCESS_COOKIE, getCurrentUser } from '../../../lib/auth';
 
-const internalUrl = import.meta.env.INTERNAL_DIRECTUS_URL || 'http://127.0.0.1:8055';
+const internalUrl = process.env.INTERNAL_DIRECTUS_URL || import.meta.env.INTERNAL_DIRECTUS_URL || 'http://127.0.0.1:8055';
 
 export const PATCH: APIRoute = async ({ request, cookies }) => {
   const user = await getCurrentUser(cookies);

@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { setAuthCookies } from '../../../lib/auth';
 
-const internalUrl = import.meta.env.INTERNAL_DIRECTUS_URL || 'http://127.0.0.1:8055';
+const internalUrl = process.env.INTERNAL_DIRECTUS_URL || import.meta.env.INTERNAL_DIRECTUS_URL || 'http://127.0.0.1:8055';
 
 export const POST: APIRoute = async ({ request, cookies }) => {
   try {
@@ -18,8 +18,8 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       );
     }
 
-    const serverToken = import.meta.env.DIRECTUS_SERVER_TOKEN;
-    const customerRoleId = import.meta.env.DIRECTUS_CUSTOMER_ROLE_ID;
+    const serverToken = process.env.DIRECTUS_SERVER_TOKEN || import.meta.env.DIRECTUS_SERVER_TOKEN;
+    const customerRoleId = process.env.DIRECTUS_CUSTOMER_ROLE_ID || import.meta.env.DIRECTUS_CUSTOMER_ROLE_ID;
 
     // 1. Create user with Customer role via admin token
     const createRes = await fetch(`${internalUrl}/users`, {

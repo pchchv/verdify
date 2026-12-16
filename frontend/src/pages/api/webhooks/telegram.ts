@@ -11,8 +11,8 @@ export const POST: APIRoute = async ({ request }) => {
       return new Response(JSON.stringify({ ok: true }), { status: 200 });
     }
 
-    const botToken = import.meta.env.TELEGRAM_BOT_TOKEN;
-    const allowedChatId = String(import.meta.env.TELEGRAM_MANAGER_CHAT_ID || '');
+    const botToken = process.env.TELEGRAM_BOT_TOKEN || import.meta.env.TELEGRAM_BOT_TOKEN;
+    const allowedChatId = String(process.env.TELEGRAM_MANAGER_CHAT_ID || import.meta.env.TELEGRAM_MANAGER_CHAT_ID || '');
     const incomingChatId = String(callback.message?.chat?.id || '');
 
     if (!allowedChatId || incomingChatId !== allowedChatId) {

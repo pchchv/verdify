@@ -28,7 +28,7 @@ const clientUser = user
     }
   : null;
 
-const publicDirectusUrl = import.meta.env.PUBLIC_DIRECTUS_URL || 'http://localhost:8055';
+const publicDirectusUrl = process.env.PUBLIC_DIRECTUS_URL || import.meta.env.PUBLIC_DIRECTUS_URL || 'http://localhost:8055';
 ---
 
 <!doctype html>

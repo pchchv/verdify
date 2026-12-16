@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { clearAuthCookies, REFRESH_COOKIE } from '../../../lib/auth';
 
-const internalUrl = import.meta.env.INTERNAL_DIRECTUS_URL || 'http://127.0.0.1:8055';
+const internalUrl = process.env.INTERNAL_DIRECTUS_URL || import.meta.env.INTERNAL_DIRECTUS_URL || 'http://127.0.0.1:8055';
 
 export const POST: APIRoute = async ({ cookies, redirect }) => {
   const refreshToken = cookies.get(REFRESH_COOKIE)?.value;
