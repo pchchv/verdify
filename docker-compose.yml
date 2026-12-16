@@ -31,20 +31,22 @@ services:
     image: axllent/mailpit:latest
     container_name: verdify_mailpit
     restart: unless-stopped
+    profiles: ["dev"]
     ports:
-      - "8025:8025" # Web UI for inspecting emails
-      - "1025:1025" # SMTP port
+      - "8025:8025"
+      - "1025:1025"
 
   directus:
     image: directus/directus:11.4.1
     container_name: verdify_directus
     restart: unless-stopped
-    extra_hosts: ["host.docker.internal:host-gateway"]
     ports:
       - "8055:8055"
     volumes:
       - ./directus/uploads:/directus/uploads
       - ./directus/snapshots:/directus/snapshots
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       postgres:
         condition: service_healthy
@@ -56,13 +58,7 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       PUBLIC_URL: ${PUBLIC_URL}
-      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
-      TELEGRAM_MANAGER_CHAT_ID: ${TELEGRAM_MANAGER_CHAT_ID}
-      DIRECTUS_SERVER_TOKEN: ${DIRECTUS_SERVER_TOKEN}
-      FLOWS_ENV_ALLOW_LIST: "TELEGRAM_BOT_TOKEN,TELEGRAM_MANAGER_CHAT_ID,DIRECTUS_SERVER_TOKEN"
-      CACHE_AUTO_PURGE: "true"
 
-      # PostgreSQL connection
       DB_CLIENT: pg
       DB_HOST: postgres
       DB_PORT: 5432
@@ -70,29 +66,33 @@ services:
       DB_USER: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
 
-      # Redis cache and rate limiter
       CACHE_ENABLED: "true"
+      CACHE_AUTO_PURGE: "true"
       CACHE_STORE: redis
       REDIS: redis://redis:6379
 
-      # Email configuration (Mailpit)
       EMAIL_TRANSPORT: ${EMAIL_TRANSPORT}
       EMAIL_FROM: ${EMAIL_FROM}
       EMAIL_SMTP_HOST: ${EMAIL_SMTP_HOST}
       EMAIL_SMTP_PORT: ${EMAIL_SMTP_PORT}
       EMAIL_SMTP_SECURE: ${EMAIL_SMTP_SECURE}
+      EMAIL_SMTP_USER: ${EMAIL_SMTP_USER:-}
+      EMAIL_SMTP_PASSWORD: ${EMAIL_SMTP_PASSWORD:-}
 
-      # Session & Cookie settings (fixes GitHub Codespaces & HTTPS proxy issues)
       SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
       SESSION_COOKIE_SAME_SITE: ${SESSION_COOKIE_SAME_SITE:-lax}
       REFRESH_TOKEN_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
       REFRESH_TOKEN_COOKIE_SAME_SITE: ${SESSION_COOKIE_SAME_SITE:-lax}
 
-      # CORS settings for Astro frontend
       CORS_ENABLED: "true"
       CORS_ORIGIN: "true"
       CORS_CREDENTIALS: "true"
-  
+
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      TELEGRAM_MANAGER_CHAT_ID: ${TELEGRAM_MANAGER_CHAT_ID}
+      DIRECTUS_SERVER_TOKEN: ${DIRECTUS_SERVER_TOKEN}
+      FLOWS_ENV_ALLOW_LIST: "TELEGRAM_BOT_TOKEN,TELEGRAM_MANAGER_CHAT_ID,DIRECTUS_SERVER_TOKEN"
+
   astro:
     build:
       context: ./frontend
@@ -110,3 +110,27 @@ services:
       DIRECTUS_CUSTOMER_ROLE_ID: ${DIRECTUS_CUSTOMER_ROLE_ID}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
       TELEGRAM_MANAGER_CHAT_ID: ${TELEGRAM_MANAGER_CHAT_ID}
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: verdify_caddy
+    restart: unless-stopped
+    profiles: ["prod"]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    environment:
+      DOMAIN_MAIN: ${DOMAIN_MAIN}
+      DOMAIN_ADMIN: ${DOMAIN_ADMIN}
+    depends_on:
+      - astro
+      - directus
+
+volumes:
+  caddy_data:
+  caddy_config:
