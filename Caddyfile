@@ -1,0 +1,29 @@
+# Main Storefront & Wiki (Astro SSR)
+{$DOMAIN_MAIN} {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+
+	reverse_proxy astro:4321
+}
+
+# Redirect www to apex domain
+www.{$DOMAIN_MAIN} {
+	redir https://{$DOMAIN_MAIN}{uri} permanent
+}
+
+# Directus CMS & API
+{$DOMAIN_ADMIN} {
+	encode zstd gzip
+
+	# Allow large file uploads (product & wiki photos)
+	request_body {
+		max_size 50MB
+	}
+
+	reverse_proxy directus:8055
+}
