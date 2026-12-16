@@ -92,3 +92,21 @@ services:
       CORS_ENABLED: "true"
       CORS_ORIGIN: "true"
       CORS_CREDENTIALS: "true"
+  
+  astro:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: verdify_astro
+    restart: unless-stopped
+    ports:
+      - "4321:4321"
+    depends_on:
+      - directus
+    environment:
+      PUBLIC_DIRECTUS_URL: ${PUBLIC_URL}
+      INTERNAL_DIRECTUS_URL: http://directus:8055
+      DIRECTUS_SERVER_TOKEN: ${DIRECTUS_SERVER_TOKEN}
+      DIRECTUS_CUSTOMER_ROLE_ID: ${DIRECTUS_CUSTOMER_ROLE_ID}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      TELEGRAM_MANAGER_CHAT_ID: ${TELEGRAM_MANAGER_CHAT_ID}
